@@ -6,3 +6,4 @@ data/*.db
 .vscode/
 data/vast2018/
 .pytest_cache/
+izlaz/

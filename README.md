@@ -86,6 +86,9 @@ python main.py evaluiraj --baza vast2008
 python main.py evaluiraj --baza montagna
 python main.py evaluiraj --baza vast2018
 
+python main.py vizualiziraj --baza vast2008   # mreža i karta baznih stanica u mapi izlaz/
+python main.py vizualiziraj --baza montagna   # samo mreža (Montagna nema bazne stanice)
+
 python app.py                      # web sučelje na http://127.0.0.1:5000
 
 python -m pytest                   # automatski testovi
@@ -178,6 +181,23 @@ Izjednačene vrijednosti: osobe s istom vrijednošću mjere (zaokruženom na 12 
 (npr. u Montagni 106 od 144 osobe ima posredništvo 0 i sve dijele rang 39). Kod odabira prvih *k*
 uključuju se i sve osobe izjednačene s *k*-tom, pa metoda može označiti više od *k* osoba. Tako
 rezultat ne ovisi o redoslijedu zapisa ni o verziji biblioteka.
+
+## Vizualizacija (`vizualiziraj`)
+
+Naredba sprema HTML datoteke u mapu `izlaz/` (nije u gitu jer se uvijek može ponovno napraviti);
+otvaraju se u pregledniku.
+
+- `mreza_<skup>.html` – interaktivna mreža (pyvis). Čvor je broj, veza znači da su dva broja bila u
+  kontaktu, a debljina veze je broj kontakata. Veličina čvora ovisi o broju različitih kontakata.
+  Crvenom ispunom označeno je prvih 10 osoba po posredništvu (uz izjednačene), a debelim crnim rubom
+  osobe iz rješenja, pa se na slici vidi gdje se metoda i rješenje poklapaju. U Montagni isprekidani
+  rub znači da ishod osobe nije naveden u izvoru.
+- `karta_vast2008.html` – karta 30 baznih stanica (folium). Veličina kruga ovisi o broju poziva
+  upućenih sa stanice, a crveni rub znači da je sa stanice zvala barem jedna osoba iz rješenja.
+  Klikom na stanicu prikazuju se brojevi poziva i pozivatelja. Karta nema podlogu jer je otok
+  izmišljen, a položaji stanica su približni (vidi opis datoteke `data/vast2008_stanice.csv`).
+
+Vizualizacija služi za pregled rezultata i ne mijenja nijednu metodu ni brojku iz `evaluiraj`.
 
 ## Model podataka
 
