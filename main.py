@@ -2,7 +2,7 @@ import argparse
 
 import pandas as pd
 
-from src import analysis, database, evaluacija, montagna, skupina, vast2008, vast2018, zamjene
+from src import analysis, database, evaluacija, montagna, sastanci, skupina, vast2008, vast2018, zamjene
 
 UCITAVACI = {
     "vast2008": vast2008.ucitaj,
@@ -70,6 +70,12 @@ def naredba_analiziraj(args):
     print("ako je više starih brojeva izjednačeno, navedeni su svi):")
     zam = zamjene.moguce_zamjene(df_kom)
     print(zam.round({"slicnost": 3}).to_string(index=False) if not zam.empty else "Nema.")
+
+    if df_kom["stanica_id"].notna().any():
+        print("\nNa istom mjestu u isto vrijeme (pozivi s iste bazne stanice u razmaku do 60 minuta;")
+        print("broji se broj različitih dana, prikazano prvih 10 parova uz izjednačene):")
+        par = sastanci.prvih_k_parova(sastanci.susreti(df_kom, 60), 10)
+        print(par.to_string(index=False) if not par.empty else "Nema.")
 
 
 def _skupina_vast2018(putanja):
@@ -169,6 +175,19 @@ def naredba_evaluiraj(args):
               f"neodređeno: {brojac.get('neodređeno: točan broj među izjednačenima', 0)}, "
               f"novi broj nije u rješenju: {brojac.get('novi broj nije u rješenju', 0)}, "
               f"propušteno: {brojac.get('propušteno', 0)}")
+
+        if df_kom["stanica_id"].notna().any():
+            tablica_susreta = sastanci.susreti(df_kom, 60)
+            vrh = sastanci.prvih_k_parova(tablica_susreta, 10)
+            obiteljski = sastanci.parovi_iz_skupa(tablica_susreta, oz[oz == evaluacija.POZITIVNO].index)
+            u_vrhu = sastanci.parovi_iz_skupa(vrh, oz[oz == evaluacija.POZITIVNO].index)
+            ocekivano = len(vrh) * len(obiteljski) / len(tablica_susreta) if len(tablica_susreta) else 0.0
+            print("\nIsto mjesto u isto vrijeme (prozor 60 minuta):")
+            print(f"Parova s barem jednim susretom: {len(tablica_susreta)}, od toga oba iz rješenja: {len(obiteljski)}")
+            print(f"Među prvih {len(vrh)} parova oba iz rješenja: {len(u_vrhu)}, "
+                  f"očekivano kod nasumičnog odabira: {ocekivano:.2f}")
+            print(f"Parovi iz rješenja (rang od {len(tablica_susreta)}):")
+            print(obiteljski.to_string(index=False) if not obiteljski.empty else "Nema.")
 
 
 def main():

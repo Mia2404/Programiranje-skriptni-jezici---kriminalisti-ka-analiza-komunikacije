@@ -102,6 +102,7 @@ Postavke su odabrane unaprijed i jednake su za sve skupove podataka; ne prilago�
 | noćna aktivnost | udio odlaznih kontakata između 22:00 i 03:59 |
 | nagli porasti | dnevni broj odlaznih kontakata uspoređuje se s prosjekom prethodnih 7 dana; porast je z > 3 |
 | novi brojevi | brojevi koji se prvi put pojavljuju nakon prve četvrtine promatranog razdoblja |
+| isto mjesto u isto vrijeme | dvije osobe uputile su poziv s iste bazne stanice u razmaku do 60 minuta (poznata je samo lokacija pozivatelja); za svaki par broji se broj različitih dana |
 | zamjene brojeva | za svaki novi broj traži se stari broj s najvećim Jaccardovim koeficijentom između kontakata novog broja od njegove prve pojave i kontakata starog broja prije tog trenutka; nema praga; ako više starih brojeva ima istu najveću sličnost, navode se svi |
 
 Granica za nove brojeve izražena je kao udio razdoblja, a ne kao fiksan broj dana, jer skupovi traju
@@ -165,6 +166,13 @@ te koje zamjene iz rješenja nisu pronađene. Par se broji kao točan samo ako j
 s najvećom sličnošću; ako je izjednačen s drugim brojevima, ocjena je "neodređeno". Pravilo zamjena ne može pronaći broj 360 jer se on pojavljuje
 i prije osmog dana, pa nije "nov", ni vođu (200 → 300) jer vođa nakon zamjene zove nove brojeve
 svojih ljudi, pa stari i novi broj nemaju zajedničkih kontakata.
+
+Za VAST 2008 provjerava se i jesu li parovi koji su najčešće na istom mjestu u isto vrijeme članovi
+obitelji iz rješenja. Prozor od 60 minuta je pretpostavka, pa je provjeren i za 15, 30 i 120 minuta:
+ni za jednu vrijednost među prvih 10 parova nema nijednog para u kojem su obje osobe iz rješenja.
+Članovi obitelji su u cijelom razdoblju na istom mjestu u isto vrijeme najviše 2 dana, pa ova metoda
+na ovim podacima ne izdvaja skupinu. Službeno rješenje ne navodi sastanke, pa se provjerava samo
+susreću li se članovi obitelji češće od slučajnog.
 
 Izjednačene vrijednosti: osobe s istom vrijednošću mjere (zaokruženom na 12 decimala) dijele isti rang
 (npr. u Montagni 106 od 144 osobe ima posredništvo 0 i sve dijele rang 39). Kod odabira prvih *k*
