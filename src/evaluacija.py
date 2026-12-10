@@ -109,3 +109,25 @@ def evaluiraj(baza: str, k: int = 10) -> tuple[pd.DataFrame, pd.DataFrame, pd.Se
         [{"metoda": naziv, **procijeni(oznaceni, oz)} for naziv, oznaceni in rezultati.items()]
     )
     return tablica, rangovi(cent["posrednistvo"], oz), oz
+
+
+def procijeni_zamjene(predlozene: pd.DataFrame, rjesenje: pd.DataFrame) -> pd.DataFrame:
+    tocno = set(zip(rjesenje["stari"], rjesenje["novi"]))
+    novi_u_rjesenju = dict(zip(rjesenje["novi"], rjesenje["stari"]))
+    redci = []
+    pronadeni = set()
+    for novi, stari in zip(predlozene["novi"], predlozene["stari"]):
+        kandidati = stari.split(", ") if isinstance(stari, str) and stari else []
+        if novi not in novi_u_rjesenju:
+            ocjena = "novi broj nije u rješenju"
+        elif novi_u_rjesenju[novi] in kandidati and len(kandidati) == 1:
+            ocjena = "točno"
+            pronadeni.add((novi_u_rjesenju[novi], novi))
+        elif novi_u_rjesenju[novi] in kandidati:
+            ocjena = "neodređeno: točan broj među izjednačenima"
+        else:
+            ocjena = "pogrešan stari broj"
+        redci.append({"novi": novi, "stari": stari, "ocjena": ocjena})
+    for stari, novi in sorted(tocno - pronadeni, key=lambda p: p[1]):
+        redci.append({"novi": novi, "stari": stari, "ocjena": "propušteno"})
+    return pd.DataFrame(redci, columns=["novi", "stari", "ocjena"])

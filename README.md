@@ -102,6 +102,7 @@ Postavke su odabrane unaprijed i jednake su za sve skupove podataka; ne prilago�
 | noćna aktivnost | udio odlaznih kontakata između 22:00 i 03:59 |
 | nagli porasti | dnevni broj odlaznih kontakata uspoređuje se s prosjekom prethodnih 7 dana; porast je z > 3 |
 | novi brojevi | brojevi koji se prvi put pojavljuju nakon prve četvrtine promatranog razdoblja |
+| zamjene brojeva | za svaki novi broj traži se stari broj s najvećim Jaccardovim koeficijentom između kontakata novog broja od njegove prve pojave i kontakata starog broja prije tog trenutka; nema praga; ako više starih brojeva ima istu najveću sličnost, navode se svi |
 
 Granica za nove brojeve izražena je kao udio razdoblja, a ne kao fiksan broj dana, jer skupovi traju
 različito dugo (VAST 2008 10 dana, VAST 2018 oko 2,6 godina).
@@ -157,6 +158,13 @@ Za svaku metodu ispisuje se:
 - **VAST 2018:** 20 osoba s insajderova popisa; provjera je opisana u sljedećem poglavlju.
 
 Ispisuje se i rang svake osobe iz rješenja po posredništvu, što ne ovisi o odabranom *k*.
+
+Za VAST 2008 uspoređuju se i zamjene brojeva sa službenim rješenjem: za svaki predloženi par ispisuje
+se je li točan, je li novi broj povezan s pogrešnim starim brojem ili novi broj uopće nije u rješenju,
+te koje zamjene iz rješenja nisu pronađene. Par se broji kao točan samo ako je točan stari broj jedini
+s najvećom sličnošću; ako je izjednačen s drugim brojevima, ocjena je "neodređeno". Pravilo zamjena ne može pronaći broj 360 jer se on pojavljuje
+i prije osmog dana, pa nije "nov", ni vođu (200 → 300) jer vođa nakon zamjene zove nove brojeve
+svojih ljudi, pa stari i novi broj nemaju zajedničkih kontakata.
 
 Izjednačene vrijednosti: osobe s istom vrijednošću mjere (zaokruženom na 12 decimala) dijele isti rang
 (npr. u Montagni 106 od 144 osobe ima posredništvo 0 i sve dijele rang 39). Kod odabira prvih *k*

@@ -2,7 +2,7 @@ import argparse
 
 import pandas as pd
 
-from src import analysis, database, evaluacija, montagna, skupina, vast2008, vast2018
+from src import analysis, database, evaluacija, montagna, skupina, vast2008, vast2018, zamjene
 
 UCITAVACI = {
     "vast2008": vast2008.ucitaj,
@@ -65,6 +65,11 @@ def naredba_analiziraj(args):
     print("\nBrojevi koji su se pojavili naknadno:")
     novi = analysis.novi_brojevi(df_kom)
     print(novi.to_string() if not novi.empty else "Nema.")
+
+    print("\nMoguće zamjene brojeva (stari broj s najvećim udjelom zajedničkih kontakata, Jaccard;")
+    print("ako je više starih brojeva izjednačeno, navedeni su svi):")
+    zam = zamjene.moguce_zamjene(df_kom)
+    print(zam.round({"slicnost": 3}).to_string(index=False) if not zam.empty else "Nema.")
 
 
 def _skupina_vast2018(putanja):
@@ -150,6 +155,20 @@ def naredba_evaluiraj(args):
 
     print(f"\nRang osoba iz rješenja po posredništvu (od {len(oz)}; izjednačene osobe dijele isti rang):")
     print(rang.to_string(index=False))
+
+    putanja = database.BAZE[args.baza]
+    rjesenje_zamjena = database.ucitaj_zamjene(putanja)
+    if not rjesenje_zamjena.empty:
+        df_kom = database.ucitaj_komunikaciju(putanja)
+        ocjene = evaluacija.procijeni_zamjene(zamjene.moguce_zamjene(df_kom), rjesenje_zamjena)
+        print("\nZamjene brojeva u usporedbi sa službenim rješenjem:")
+        print(ocjene.to_string(index=False))
+        brojac = ocjene["ocjena"].value_counts()
+        print(f"Točno: {brojac.get('točno', 0)} od {len(rjesenje_zamjena)}, "
+              f"pogrešan stari broj: {brojac.get('pogrešan stari broj', 0)}, "
+              f"neodređeno: {brojac.get('neodređeno: točan broj među izjednačenima', 0)}, "
+              f"novi broj nije u rješenju: {brojac.get('novi broj nije u rješenju', 0)}, "
+              f"propušteno: {brojac.get('propušteno', 0)}")
 
 
 def main():
