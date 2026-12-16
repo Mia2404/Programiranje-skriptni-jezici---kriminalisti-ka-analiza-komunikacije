@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src import analysis, database, evaluacija, montagna, sastanci, skupina, vast2008, vast2018, vizualizacija, zamjene
+from src import analysis, database, evaluacija, montagna, pregled, sastanci, skupina, vast2008, vast2018, zamjene
 
 UCITAVACI = {
     "vast2008": vast2008.ucitaj,
@@ -195,33 +195,11 @@ IZLAZ = Path(__file__).parent / "izlaz"
 
 
 def naredba_vizualiziraj(args):
-    putanja = database.BAZE[args.baza]
-    df_kom = database.ucitaj_komunikaciju(putanja)
-    G = analysis.izgradi_graf(df_kom)
-    oz = evaluacija.oznake(putanja, args.baza).reindex(list(G.nodes)).fillna(evaluacija.NEPOZNATO)
-    posrednistvo = analysis.centralnost(G)["posrednistvo"]
-    istaknuti = evaluacija.prvih_k(posrednistvo, args.k)
-    rang = posrednistvo.round(evaluacija.DECIMALE).rank(method="min", ascending=False)
-
-    net = vizualizacija.mreza(G, istaknuti, oz, rang)
-    legenda = vizualizacija.legenda_mreze(args.k, bool((oz == evaluacija.NEPOZNATO).any()))
-    datoteka = vizualizacija.spremi_mrezu(net, IZLAZ / f"mreza_{args.baza}.html", legenda)
-    print(f"\nMreža: {G.number_of_nodes()} čvorova, {G.number_of_edges()} veza")
-    print(f"Crvena ispuna: prvih {args.k} po posredništvu (uz izjednačene: {len(istaknuti)})")
-    print(f"Debeli crni rub: osoba iz rješenja ({int((oz == evaluacija.POZITIVNO).sum())})")
-    if (oz == evaluacija.NEPOZNATO).any():
-        print(f"Isprekidani rub: ishod nepoznat ({int((oz == evaluacija.NEPOZNATO).sum())})")
-    print(f"Spremljeno: {datoteka}")
-
-    stanice = database.ucitaj_stanice(putanja)
-    if stanice.empty:
-        print("\nSkup nema baznih stanica, pa karta nije napravljena.")
-        return
-    promet = vizualizacija.promet_po_stanicama(df_kom, stanice, oz[oz == evaluacija.POZITIVNO].index)
-    datoteka = vizualizacija.spremi_kartu(vizualizacija.karta_stanica(promet), IZLAZ / f"karta_{args.baza}.html")
-    print(f"\nKarta: {len(promet)} baznih stanica, {int(promet['poziva'].sum())} poziva s poznatom stanicom")
-    print(f"Stanice s kojih je zvala barem jedna osoba iz rješenja: {int((promet['poziva_rjesenje'] > 0).sum())}")
-    print(f"Spremljeno: {datoteka}")
+    stranica, okviri = pregled.napravi_pregled(args.baza, IZLAZ, args.k)
+    print(f"\nNapravljeno okvira: {len(okviri)}")
+    for o in okviri:
+        print(f"- {o['naslov']}: {'; '.join(o['rezultat'])}")
+    print(f"\nOtvorite u pregledniku: {stranica}")
 
 
 def main():
@@ -241,7 +219,7 @@ def main():
     p_ev.add_argument("--k", type=int, default=10, help="koliko prvih osoba uzeti kod rangiranja")
     p_ev.set_defaults(func=naredba_evaluiraj)
 
-    p_vi = sub.add_parser("vizualiziraj", help="sprema interaktivnu mrežu i kartu baznih stanica u mapu izlaz")
+    p_vi = sub.add_parser("vizualiziraj", help="sprema preglednu stranicu s interaktivnim prikazima u mapu izlaz")
     p_vi.add_argument("--baza", choices=["vast2008", "montagna"], default="vast2008")
     p_vi.add_argument("--k", type=int, default=10, help="koliko prvih osoba po posredništvu istaknuti")
     p_vi.set_defaults(func=naredba_vizualiziraj)

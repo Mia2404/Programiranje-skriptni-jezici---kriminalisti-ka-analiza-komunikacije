@@ -86,8 +86,8 @@ python main.py evaluiraj --baza vast2008
 python main.py evaluiraj --baza montagna
 python main.py evaluiraj --baza vast2018
 
-python main.py vizualiziraj --baza vast2008   # mreža i karta baznih stanica u mapi izlaz/
-python main.py vizualiziraj --baza montagna   # samo mreža (Montagna nema bazne stanice)
+python main.py vizualiziraj --baza vast2008   # pregledna stranica izlaz/pregled_vast2008.html
+python main.py vizualiziraj --baza montagna   # pregledna stranica izlaz/pregled_montagna.html
 
 python app.py                      # web sučelje na http://127.0.0.1:5000
 
@@ -182,22 +182,44 @@ Izjednačene vrijednosti: osobe s istom vrijednošću mjere (zaokruženom na 12 
 uključuju se i sve osobe izjednačene s *k*-tom, pa metoda može označiti više od *k* osoba. Tako
 rezultat ne ovisi o redoslijedu zapisa ni o verziji biblioteka.
 
-## Vizualizacija (`vizualiziraj`)
+## Pregled rezultata (`vizualiziraj`)
 
-Naredba sprema HTML datoteke u mapu `izlaz/` (nije u gitu jer se uvijek može ponovno napraviti);
-otvaraju se u pregledniku.
+Naredba `python main.py vizualiziraj --baza vast2008` (ili `--baza montagna`) sprema u mapu `izlaz/`
+preglednu stranicu `pregled_<skup>.html` i interaktivne prikaze u podmapi `izlaz/<skup>/`. Mapa nije
+u gitu jer se uvijek može ponovno napraviti. Stranica se otvara u pregledniku.
 
-- `mreza_<skup>.html` – interaktivna mreža (pyvis). Čvor je broj, veza znači da su dva broja bila u
-  kontaktu, a debljina veze je broj kontakata. Veličina čvora ovisi o broju različitih kontakata.
-  Crvenom ispunom označeno je prvih 10 osoba po posredništvu (uz izjednačene), a debelim crnim rubom
-  osobe iz rješenja, pa se na slici vidi gdje se metoda i rješenje poklapaju. U Montagni isprekidani
-  rub znači da ishod osobe nije naveden u izvoru.
-- `karta_vast2008.html` – karta 30 baznih stanica (folium). Veličina kruga ovisi o broju poziva
-  upućenih sa stanice, a crveni rub znači da je sa stanice zvala barem jedna osoba iz rješenja.
-  Klikom na stanicu prikazuju se brojevi poziva i pozivatelja. Karta nema podlogu jer je otok
-  izmišljen, a položaji stanica su približni (vidi opis datoteke `data/vast2008_stanice.csv`).
+Pregledna stranica ima po jedan okvir za svaku metodu. U okviru su naslov, stručni naziv metode,
+kratko objašnjenje i rezultat: koliko je metoda označila, koliko je pogođeno, koliko je pogrešno
+označeno, koliko članova skupine nije pronađeno i koliki se broj pogodaka očekuje pri nasumičnom
+odabiru. Brojke su iste kao u `evaluiraj`.
 
-Vizualizacija služi za pregled rezultata i ne mijenja nijednu metodu ni brojku iz `evaluiraj`.
+Klikom na okvir otvara se interaktivna mreža samo s brojevima koje je ta metoda označila i
+članovima skupine, s kontaktima među njima. Za sve metode vrijede ista pravila:
+
+| Izgled točke | Značenje |
+|---|---|
+| zelena | pogodak: metoda je označila člana skupine |
+| narančasta | pogrešno označen: metoda je označila nekoga tko ne pripada skupini |
+| siva | ishod nepoznat: metoda je označila osobu čiji ishod izvor ne navodi (samo Montagna) |
+| bijela s crnim rubom | promašaj: član skupine kojeg metoda nije označila |
+
+Veća točka označava više različitih sugovornika, a deblja crta više međusobnih kontakata. Kad se
+pokazivač miša postavi na točku, prikazuju se pojedinosti (npr. mjesto na ljestvici, dan naglog
+porasta i broj poziva tog dana, vrijeme prvog pojavljivanja broja).
+
+Posebni prikazi:
+- članovi skupine i kontakti među njima (ono što program treba pronaći),
+- zamjena brojeva: strelica vodi od starog prema novom broju; zelena je točna zamjena, narančasta
+  pogrešna ili zamjena koje nema u rješenju, crna isprekidana zamjena iz rješenja koju metoda nije
+  pronašla,
+- istovremena prisutnost na istoj lokaciji: prvih 10 parova, broj na crti je broj dana,
+- karta 30 baznih stanica (folium) bez podloge jer je otok izmišljen, a položaji su približni
+  (vidi `data/vast2008_stanice.csv`),
+- cijela mreža svih brojeva.
+
+Veza osobe same sa sobom (u Montagni N47 – N47) ne crta se i ne broji među parovima u kontaktu ni
+među sugovornicima.
+Prikazi služe za pregled rezultata i ne mijenjaju nijednu metodu ni brojku iz `evaluiraj`.
 
 ## Model podataka
 
